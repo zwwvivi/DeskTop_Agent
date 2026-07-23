@@ -1,0 +1,32 @@
+# Core
+langchain>=0.3.30
+langchain-core>=0.3.86
+langchain-text-splitters>=0.3.11
+langchain-openai>=0.3.35
+langchain-community>=0.3.31
+langgraph>=0.2.0
+langgraph-checkpoint>=2.0.0
+openai>=2.45.0
+
+# Configuration & validation
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+
+# Media & document processing (v0.4.0)
+Pillow>=10.0.0
+pdfplumber>=0.11.0
+python-docx>=1.1.0
+openpyxl>=3.1.0
+
+# Optional: PDF creation (uncomment to enable)
+# reportlab>=4.0.0
+# Optional: PPT reading (uncomment to enable)
+# python-pptx>=0.6.23
+
+# Tracing (optional — uncomment to enable)
+# langsmith>=0.4.37
+
+# Dev (optional — install separately with: pip install -r requirements-dev.txt)
+# pytest>=8.0.0
+# pytest-asyncio>=0.24.0
+# ruff>=0.5.0

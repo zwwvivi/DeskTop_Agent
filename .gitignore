@@ -1,0 +1,32 @@
+# ==== 敏感信息（绝对不能提交）====
+.env
+电信智能客服/
+
+# ==== Python ====
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ==== 运行时数据 ====
+data/workspace/
+data/checkpoints.db
+data/threads.json
+data/prefs.json
+data/index/
+
+# ==== 系统文件 ====
+.DS_Store
+Thumbs.db
+*.tmp
+*.lock
+.claude/scheduled_tasks.lock
+
+# ==== IDE ====
+.vscode/
+.idea/
+*.swp
+*.swo

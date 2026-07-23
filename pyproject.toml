@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent"
+version = "0.4.0"
+description = "Extensible agent framework built on LangChain/LangGraph"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "AGENT team" }]
+
+dependencies = [
+    "langchain>=0.3.30",
+    "langchain-core>=0.3.86",
+    "langchain-openai>=0.3.35",
+    "langchain-community>=0.3.31",
+    "langgraph>=0.2.0",
+    "openai>=2.45.0",
+    "pydantic>=2.0.0",
+    # Media & document processing (v0.4.0)
+    "Pillow>=10.0.0",
+    "pdfplumber>=0.11.0",
+    "python-docx>=1.1.0",
+    "openpyxl>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.5.0",
+    "mypy>=1.0.0",
+]
+langsmith = [
+    "langsmith>=0.4.37",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
