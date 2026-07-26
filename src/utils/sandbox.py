@@ -1,38 +1,12 @@
-"""安全沙箱 —— 限制 Agent 的文件操作范围。
+"""File operation sandbox — restricts agent to whitelisted directories.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读 — 为什么需要沙箱？
-══════════════════════════════════════════════════════════════════════
+Three-layer defense:
+  1. Path normalization (resolves ../ attacks to real paths)
+  2. Whitelist validation (checks resolved path is within allowed dirs)
+  3. LLM-level confirmation for destructive operations (delete/overwrite)
 
-Agent 有了文件操作能力之后，最大的风险就是它可能误删或破坏系统文件。
-
-想象用户说 "帮我把没用的文件删掉"，Agent 如果不受限制，
-它可能去删 /etc、~/.ssh 或者其他重要文件。
-
-沙箱 = 给 Agent 画一个"围栏"，它只能在围栏内操作文件。
-
-v0.5.0: 白名单目录通过 WORKSPACE_DIR 环境变量配置，
-        不再硬编码路径。
-
-工作原理:
-  用户文件系统（整个硬盘）
-    └── ~/Desktop/服装童装/   ← 🟢 白名单目录（Agent 可操作）
-          ├── downloads/      ← 用户给 Agent 处理的文件放这
-          └── output/         ← Agent 生成的文件放这
-
-  任何指向白名单之外的路径都会被拦截并拒绝。
-
-配置方式:
-  # .env 文件
-  WORKSPACE_DIR=~/Desktop/服装童装              # 单个目录
-  WORKSPACE_DIR=~/Desktop/服装童装,~/Documents  # 多个目录（逗号分隔）
-
-安全保障（多层防护）:
-  ① 路径规范化 → 把 ../../etc/passwd 解析成真实路径
-  ② 白名单校验 → 检查真实路径是否在白名单目录内
-  ③ 危险操作确认 → 删除/覆盖前让用户二次确认（在 main.py 层实现）
-
-══════════════════════════════════════════════════════════════════════
+v0.5.0: whitelist configured via WORKSPACE_DIR env var (default: ~/Desktop).
+Supports multiple comma-separated directories.
 """
 
 from __future__ import annotations

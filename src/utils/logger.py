@@ -1,44 +1,7 @@
-"""结构化日志 —— 统一管理程序的日志输出。
+"""Structured logging wrapper around Python's logging module.
 
-═══════════════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-═══════════════════════════════════════════════════════════════════════════════
-
-这个模块封装了 Python 标准库的 logging 模块，提供统一的日志格式。
-
-为什么不用 print() 而用 logging？
-  print() 的问题：
-    ❌ 无法区分严重程度（调试信息 vs 致命错误混在一起）
-    ❌ 无法按级别过滤（想看细节时看不了，不想看时关不掉）
-    ❌ 没有时间戳，出问题时不知道什么时候发生的
-    ❌ 输出到 stdout，和正常输出混在一起
-
-  logging 的优势：
-    ✅ 分级别：DEBUG < INFO < WARNING < ERROR < CRITICAL
-    ✅ 可配置：修改 LOG_LEVEL 环境变量就能控制显示哪些
-    ✅ 带时间戳：每条日志都有精确到秒的时间
-    ✅ 带模块名：知道每条日志是从哪个模块打的
-    ✅ 可以输出到文件（本框架没做，但很容易扩展）
-
-日志级别的含义：
-  DEBUG    — 最详细，包括变量值、中间状态（开发调试时用）
-  INFO     — 关键流程节点，如"LLM 初始化完成"（默认级别）
-  WARNING  — 异常但不致命的情况，如"工具被覆盖了"
-  ERROR    — 出错了，但程序还能继续运行
-  CRITICAL — 严重错误，程序无法继续
-
-使用示例:
-    from src.utils.logger import get_logger
-    logger = get_logger(__name__)  # __name__ = 当前模块名
-    logger.info("Agent 启动成功")
-    logger.debug("收到的消息: %s", msg)   # DEBUG 级别，默认不显示
-    logger.error("调用 LLM 失败: %s", e)  # ERROR 级别，始终显示
-
-日志格式说明:
-    2026-07-20 14:30:00 [INFO   ] agent.runner | Agent graph compiled (3 tools)
-    ────────────────  ────────   ────────────   ────────────────────────────
-        时间戳         日志级别    模块名             日志内容
-═══════════════════════════════════════════════════════════════════════════════
+Levels: DEBUG < INFO < WARNING < ERROR < CRITICAL
+Controlled via LOG_LEVEL env var (default: INFO).
 """
 
 from __future__ import annotations

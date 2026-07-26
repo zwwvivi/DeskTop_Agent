@@ -1,30 +1,7 @@
-"""Phase 3 系统集成工具 —— Agent 的"手"，用来操作操作系统。
+"""System integration tools — open files/folders, reveal in file manager.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-══════════════════════════════════════════════════════════════════════
-
-这 3 个工具让 Agent 能够与操作系统交互——打开文件、打开文件夹、
-在文件管理器中定位文件。解决了"找到文件后还要手动翻 Finder"的痛点。
-
-工具清单:
-  ★ open_file         — 用默认应用打开文件
-  ★ open_folder       — 在文件管理器中打开目录
-  ★ reveal_in_finder  — 在 Finder 中选中文件（macOS 专有）
-
-跨平台适配:
-  macOS   → open 命令
-  Windows → start 命令
-  Linux   → xdg-open 命令
-
-安全设计:
-  所有工具的第一步都是 sandbox.validate(path, write=False)
-  → 仅允许打开白名单目录内的文件/文件夹
-  → 沙箱外路径会被拦截
-
-══════════════════════════════════════════════════════════════════════
-v0.4.0 新增 (2026-07-20) — 对应 SRS S-01 / S-02 / S-03
-══════════════════════════════════════════════════════════════════════
+Cross-platform: macOS (open), Windows (start), Linux (xdg-open).
+v0.5.0: added pandoc_convert for document format conversion.
 """
 
 from __future__ import annotations

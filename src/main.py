@@ -1,42 +1,7 @@
-"""AGENT —— 个人助手入口（CLI 模式）。
+"""AGENT — LangGraph ReAct agent CLI entry point.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-══════════════════════════════════════════════════════════════════════
-
-这个文件负责两件事:
-  1. 组装 Agent —— build_runner() 把 LLM + 工具 + 提示词拼在一起
-  2. 命令行界面 —— main() 提供交互模式 / 单次模式 / 线程管理
-
-启动流程:
-  python main.py
-    → main() 被调用
-      → build_runner() 组装 Agent
-        → Config()           从 .env 读取配置（API Key、模型名等）
-        → ToolRegistry()     创建工具注册中心
-        → 注册 Phase 1 工具  基础工具（时间、天气、计算器等 9 个）
-        → 注册 Phase 2 工具  文件系统工具（读写删查移动 创建/删除目录 8 个）
-        → AgentRunner()      创建 Agent 运行器
-            ├→ _build_llm()          langchain_openai.ChatOpenAI
-            ├→ _build_system_prompt() 注入用户偏好（Phase 3）
-            └→ _build_graph()        langgraph.prebuilt.create_react_agent
-                                      + MemorySaver checkpointer（Phase 3）
-      → 交互循环 / 单次执行
-        ├→ /new /threads /switch /prefs  线程管理命令（Phase 3）
-        └→ 自动检测偏好 + 对话记忆
-
-══════════════════════════════════════════════════════════════════════
-建议阅读顺序（新手按这个顺序看代码）
-══════════════════════════════════════════════════════════════════════
-
-  ① src/tools/builtin.py      ← Phase 1：基础工具 9 个
-  ② src/tools/filesystem.py   ← Phase 2：文件系统工具 8 个 (v0.2.0)
-  ③ src/utils/sandbox.py      ← 安全沙箱（限制文件操作范围）
-  ④ src/utils/config.py       ← 配置怎么加载、有哪些参数
-  ⑤ src/agent/memory.py       ← Phase 3：记忆模块（线程+偏好）
-  ⑥ src/agent/base.py         ← Agent 的核心引擎（最重要）
-  ⑦ src/main.py（本文件）      ← 所有零件怎么组装到一起
-  ⑧ tests/                    ← 测试代码
+build_runner() assembles LLM + tools + system prompt.
+main() provides interactive mode, single-shot mode, and thread management.
 """
 
 from __future__ import annotations

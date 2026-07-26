@@ -1,25 +1,6 @@
-"""Phase 3 文件夹智能整理 —— Agent 的"整理师"，批量分析和汇总文件夹内容。
+"""Folder intelligence tools — batch analyze and summarize directory contents.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-══════════════════════════════════════════════════════════════════════
-
-这 3 个工具实现"一键整理文件夹"的高频需求——自动遍历、分析、
-生成结构化总结报告。支持 Markdown 终端输出和 Excel 文件导出。
-
-工具清单:
-  ★ analyze_folder         — 文件夹结构分析（类型/大小统计）
-  ★ extract_folder_content — 文件夹内容批量提取（遍历 + 自动调用媒体工具）
-  ★ generate_folder_report — 一键生成总结报告（Markdown/Excel/JSON）
-
-安全保护:
-  - 最大遍历 200 个文件
-  - 单文件 >50MB 跳过内容读取
-  - 所有路径经过沙箱校验
-
-══════════════════════════════════════════════════════════════════════
-v0.4.0 新增 — SRS F-01 / F-02 / F-03
-══════════════════════════════════════════════════════════════════════
+Safety: max 200 files, skip >50MB files, all paths sandbox-validated.
 """
 
 from __future__ import annotations

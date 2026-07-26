@@ -1,32 +1,8 @@
-"""配置加载器 —— 从 .env 文件和环境变量读取所有设置。
+"""Configuration loader — reads from .env file and environment variables.
 
-═══════════════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-═══════════════════════════════════════════════════════════════════════════════
-
-这个模块负责"配置管理"——管理所有可以调整的设置项。
-
-为什么需要集中管理配置？
-  你的 agent 用到很多"可变"的值：
-    - API 密钥（每人的不一样，绝对不能写死在代码里）
-    - 模型名称（今天用 gpt-4o，明天可能换 gpt-4o-mini）
-    - 温度参数（控制回答的随机性）
-    - 日志级别（开发时 DEBUG，上线时 INFO）
-
-  如果把这些值硬编码在代码里，每次修改都要改代码 → 容易出错。
-  标准做法是放在 .env 文件 / 环境变量中，由 Config 类统一读取。
-
-配置的优先级（后面的覆盖前面的）：
-  ① 代码中的默认值（如 temperature=0.1）
-  ② .env 文件中的值
-  ③ 系统环境变量中的值（export 设置的）
-
-.Config 和 LangChain 的关系：
-  Config 本身和 LangChain 无关，但它产生的值会传给 LangChain：
-    cfg.to_llm_kwargs()  → ChatOpenAI(model=..., temperature=..., ...)
-    cfg.setup_langsmith() → LangSmith 追踪（LangChain 生态的可观测性工具）
-
-═══════════════════════════════════════════════════════════════════════════════
+Priority: code defaults < .env file < system env vars.
+Produces kwargs for langchain_openai.ChatOpenAI via to_llm_kwargs().
+v0.5.0: multi-model config (Plus/Flash/OCR), workspace dir, embedding model.
 """
 
 from __future__ import annotations

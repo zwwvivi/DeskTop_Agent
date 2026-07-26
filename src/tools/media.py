@@ -1,20 +1,9 @@
-"""v0.5.0 媒体分析工具 — 文件内容提取 + 多模态 LLM 理解。
+"""v0.5.0 Media & document analysis tools.
 
-══════════════════════════════════════════════════════════════════════
-v0.5.0 重构（2026-07-20）
+Extracts raw content from images/PDFs/Office docs. Understanding is
+delegated to multimodal LLM (Qwen3.6-Plus), not done locally.
 
-核心变化:
-  - inspect_image:  删除颜色分析（Pillow 颜色量化无意义），改为 Base64 编码，
-                    由多模态 LLM（Qwen3.6-Plus）直接理解图片内容。
-  - read_pdf:       移除硬截断，改为结构化分页输出 + 表格 Markdown 化。
-  - read_document:  移除硬截断，保留完整标题层级 + 增大表格展示行数。
-  - chat_with_image: 🆕 新增——将图片发给多模态 LLM 进行内容理解/问答。
-
-设计原则:
-  底层工具只负责"提取原始内容"，不做理解。
-  理解/摘要/问答全部交给多模态大模型。
-
-══════════════════════════════════════════════════════════════════════
+Tools: inspect_image, read_pdf, read_document, chat_with_image.
 """
 
 from __future__ import annotations

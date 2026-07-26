@@ -1,24 +1,7 @@
-"""Phase 3 文档创建工具 —— Agent 的"笔"，用于创建和转换 Office 文档。
+"""Document creation tools — 5 tools for generating Office documents.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-══════════════════════════════════════════════════════════════════════
-
-这 5 个工具让 Agent 能够生成 Word/Excel/PDF/PPT 等办公文档，
-支持 Markdown 语法作为输入，自动处理中文字体。
-
-工具清单:
-  ★ create_docx              — 创建 Word 文档 (Must Have)
-  ★ create_xlsx              — 创建 Excel 表格 (Could Have)
-  ★ create_pdf               — 创建 PDF 文档 (Should Have)
-  ★ create_pptx              — 创建 PPT 演示文稿 (Could Have)
-  ★ convert_markdown_to_docx — Markdown 转 Word (Could Have)
-
-降级策略: 缺少对应库时提示安装命令，不抛异常、不阻断启动。
-
-══════════════════════════════════════════════════════════════════════
-v0.4.0 新增 — SRS D-01 / D-02 / D-03 / D-04 / D-05
-══════════════════════════════════════════════════════════════════════
+Supports Markdown input, auto-adapts Chinese fonts.
+Graceful degradation: missing libraries → install hint, no crash.
 """
 
 from __future__ import annotations

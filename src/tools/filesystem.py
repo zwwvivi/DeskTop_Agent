@@ -1,50 +1,7 @@
-"""Phase 2 文件系统工具 —— Agent 的"手"，用来操作本地文件。
+"""Phase 2 filesystem tools — 8 tools for local file operations.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读
-══════════════════════════════════════════════════════════════════════
-
-这 8 个工具让 Agent 能够操作你电脑上的文件。每个工具在操作前
-都会通过 Sandbox（安全沙箱）校验路径，确保 Agent 只能在
-白名单目录内活动。
-
-工具清单:
-  ★ list_files        — 列出目录内容
-  ★ search_files      — 按文件名/内容搜索
-  ★ read_file         — 读取文件内容（含智能路由 M-04 🆕）
-  ★ write_file        — 创建/覆盖文件
-  ★ move_file         — 移动/重命名文件
-  ★ delete_file       — 删除文件或空目录
-  ★ create_directory  — 创建目录（支持递归）   🆕
-  ★ delete_directory  — 删除目录（多层安全锁） 🆕
-
-安全设计:
-  每个工具的第一步都是 sandbox.validate(path, write=...)
-  → 路径在白名单内？✅ 放行
-  → 路径在白名单外？⛔ 拦截，返回拒绝原因
-
-══════════════════════════════════════════════════════════════════════
-v0.4.0 智能路由 (2026-07-20) — SRS M-04
-══════════════════════════════════════════════════════════════════════
-
-  1. 🔧 read_file M-04 智能路由:
-       - 图片 → 自动委托 inspect_image (颜色分析 + 色系分布)
-       - PDF  → 自动委托 read_pdf (文本提取 + 表格识别)
-       - Office 文档 → 自动委托 read_document (Word/Excel/PPT 解析)
-       - 降级: 依赖缺失时提示安装命令，不阻断
-
-══════════════════════════════════════════════════════════════════════
-v0.2.0 优化 (2026-07-20)
-══════════════════════════════════════════════════════════════════════
-
-  1. 🆕 create_directory  — 支持递归创建目录
-  2. 🆕 delete_directory  — 带安全锁的目录删除
-  3. 🔧 read_file 智能降级:
-       - 路径是目录 → 自动列出内容并引导用户
-       - 路径不存在 → 模糊匹配候选
-       - 二进制文件 → 返回元信息 (图片/视频/压缩包)
-  4. 🔧 search_files 增加内容搜索 (search_content=True)
-  5. 🔧 delete_file 支持删除空目录
+Every tool validates paths through Sandbox before operating.
+v0.5.0: M-04 smart routing delegates image/PDF/Office files to media tools.
 """
 
 from __future__ import annotations
@@ -357,21 +314,7 @@ def _list_directory_tree(target: Path, max_items: int = 50) -> str:
 # ═══════════════════════════════════════════════════════════════════
 
 def list_files(directory: str = ".") -> str:
-    """列出指定目录下的所有文件和子目录。
-
-    触发场景:
-      - "帮我看看 workspace 里有什么文件"
-      - "列出 downloads 目录的内容"
-      - "当前目录下有哪些文件？"
-
-    参数:
-        directory: 目录路径。默认为 "."（workspace 根目录）。
-                   可以是相对路径，如 "downloads"。
-
-    返回:
-        目录内容列表，每个条目标注类型、大小。图片还显示分辨率。
-        空目录会显示 "(空目录)"。
-    """
+    """List contents of a directory with type labels and sizes."""
     sandbox = get_sandbox()
 
     # 第 1 步：安全校验（只读操作，write=False）

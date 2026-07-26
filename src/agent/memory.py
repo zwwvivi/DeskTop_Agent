@@ -1,79 +1,17 @@
-"""记忆管理 —— ThreadManager（线程管理）+ UserPreferences（用户偏好）。
+"""Memory system — ThreadManager + UserPreferences + Checkpointer factory.
 
-══════════════════════════════════════════════════════════════════════
-初 学 者 必 读 — 这个模块解决什么问题？
-══════════════════════════════════════════════════════════════════════
+Two-layer design:
+  Layer 1 (short-term): LangGraph Checkpointer (MemorySaver/SqliteSaver)
+    — per-thread conversation state persistence.
+  Layer 2 (long-term): UserPreferences (JSON file)
+    — cross-session user profile, auto-detected from conversation.
+  Layer 3 (threads): ThreadManager
+    — multi-thread conversation isolation, persisted to threads.json.
 
-当前 Agent 有一个致命问题：每次对话都是"失忆"的。
-
-  User: "我叫小明"
-  Agent: "你好小明！"
-  User: "我叫什么名字？"
-  Agent: "你没有告诉我。"  ← 它忘了上一轮说了什么！
-
-原因分析（跟着调用链走一遍就懂了）:
-
-  main.py 的对话循环:
-    while True:
-        user_input = input("You > ")
-        response = runner.chat(user_input)  ← 每次都是独立调用
-
-  AgentRunner.chat():
-    def chat(self, user_input):
-        result = self.run(user_input)       ← 调用 run()
-
-  AgentRunner.run():
-    graph = self._build_graph()
-    result = graph.invoke({"messages": [user_input]})  ← ★ 问题在这！
-    #                            ^^^^^^^^^^^^^^^^^^^^^
-    #                    每次只传了当前这一条消息！
-    #                    历史消息没有传进来。
-    #                    LLM 根本不知道之前聊了什么。
-
-解决方案 — LangGraph Checkpointer（检查点保存器）:
-
-  LangGraph 内置了一个机制叫 Checkpointer。它的工作原理:
-
-    ① 每次 graph.invoke() 时，传入一个 thread_id（线程ID）
-    ② 执行完后，LangGraph 自动把这次对话的完整状态（包括所有消息）保存到 Checkpointer
-    ③ 下次用同一个 thread_id 调用时，LangGraph 自动从 Checkpointer 恢复历史状态
-    ④ 在历史状态的基础上追加新消息，继续推理
-
-  类比: Checkpointer 就像一个"游戏存档系统"
-    - thread_id = 存档槽位
-    - Checkpointer = 硬盘
-    - 每次对话 = 玩了一段游戏
-    - graph.invoke(thread_id="main") = 读取存档 → 继续玩 → 保存存档
-
-══════════════════════════════════════════════════════════════════════
-架构设计 — 为什么分两层记忆？
-══════════════════════════════════════════════════════════════════════
-
-  ┌─────────────────────────────────────────────────────────┐
-  │  第 1 层: 短期记忆 — LangGraph MemorySaver              │
-  │  - 保存对话消息历史                                     │
-  │  - 生命周期: 进程存活期间                               │
-  │  - 自动: LangGraph 自动存取，我们不需要手动管            │
-  │  - 用途: 让 Agent 在同一个线程内记住上下文               │
-  ├─────────────────────────────────────────────────────────┤
-  │  第 2 层: 长期记忆 — UserPreferences (JSON 文件)        │
-  │  - 保存跨会话的用户偏好                                 │
-  │  - 生命周期: 永久（写入磁盘）                            │
-  │  - 手动: 我们通过代码读写 JSON                           │
-  │  - 用途: 记住用户名、编辑器、常用目录等                  │
-  ├─────────────────────────────────────────────────────────┤
-  │  第 3 层: 线程管理 — ThreadManager                      │
-  │  - 管理多个独立对话线程                                 │
-  │  - 每个线程有独立的 thread_id → 独立的消息历史           │
-  │  - 用途: 用户同时聊多个话题，互不干扰                    │
-  └─────────────────────────────────────────────────────────┘
-
-  为什么不能把"对话历史"也存到 JSON 文件？
-    → 对话消息量太大（一轮可能有几千 token），JSON 文件读写太慢。
-    → LangGraph 的 Checkpointer 专门为这个场景优化过（增量保存、快速检索）。
-    → 两个工具各司其职: Checkpointer 管"消息流"，JSON 管"用户设置"。
-
-══════════════════════════════════════════════════════════════════════
+Why not store conversation history in JSON?
+  — Messages are too large (thousands of tokens per turn).
+  — LangGraph Checkpointer is optimized for incremental state save/load.
+  — JSON stores settings; Checkpointer stores message streams.
 """
 
 from __future__ import annotations
@@ -102,24 +40,8 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 # ═══════════════════════════════════════════════════════════════════
 
 def create_checkpointer(use_sqlite: bool = False) -> Any:
-    """创建 LangGraph Checkpointer 实例。
-
-    为什么包一层函数而不是直接在 AgentRunner 里 import？
-      ① 如果用户只是 import memory 模块而不运行 Agent，
-         不需要加载 langgraph（这是一个比较重的库）。
-      ② 如果以后想换成 SqliteSaver（持久化到 SQLite），
-         只需要改这一个函数，不用动 AgentRunner。
-
-    当前默认使用 MemorySaver:
-      - 基于 Python dict，读写快
-      - 进程重启后数据丢失（适合开发阶段）
-
-    v0.5.0: 可选 SqliteSaver（use_sqlite=True）:
-      - 进程重启后对话历史保留
-      - 存储在 data/checkpoints.db
-
-    返回:
-        MemorySaver 或 SqliteSaver 实例
+    """Create LangGraph Checkpointer. Default: MemorySaver (in-memory, fast).
+    Set use_sqlite=True for SqliteSaver (persists across restarts to data/checkpoints.db).
     """
     if use_sqlite:
         try:
@@ -171,39 +93,16 @@ class ThreadInfo:
 
 
 class ThreadManager:
-    """线程管理器 — 管理多个独立对话线程。
+    """Multi-thread conversation manager. Each thread has isolated context via LangGraph Checkpointer.
 
-    为什么需要这个？
-      想象你在微信里和三个人同时聊天：
-        - 和 A 聊工作
-        - 和 B 聊晚饭
-        - 和 C 聊旅行
-      你不会希望三个对话混在一起吧？
+    v0.5.0: thread metadata persisted to data/threads.json.
 
-      ThreadManager 就是干这个的——每个"话题"一个线程，
-      互不干扰。
-
-    线程 vs 对话:
-      - 线程 (Thread) = 一个独立的话题 / 上下文
-      - 对话消息 = 线程内的具体内容
-
-    v0.5.0: 线程元数据持久化到 data/threads.json，重启后保留。
-
-    用法:
+    Usage:
         tm = ThreadManager()
-
-        # 获取默认线程（首次自动创建）
-        main = tm.get("main")
-
-        # 创建新线程
-        tm.create("travel")
-
-        # 切换线程
-        tm.switch("travel")
-
-        # 列出所有线程
-        for t in tm.list():
-            print(f"{t.name}: {t.description}")
+        tm.get("main")           # auto-create default thread
+        tm.create("travel")      # new isolated thread
+        tm.switch("travel")      # switch active thread
+        tm.list()                # list all threads
     """
 
     def __init__(self) -> None:
